@@ -8,7 +8,7 @@
   S.list = [];
 
   function flipWinding(geo) {
-    for (const key of ['position', 'normal', 'uv']) {
+    for (const key of ['position', 'normal', 'uv', 'color']) {
       const a = geo.attributes[key];
       if (!a) continue;
       const n = a.itemSize, arr = a.array;
@@ -37,7 +37,10 @@
       const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
       geo.applyMatrix4(m);
       if (m.determinant() < 0) flipWinding(geo);
-      for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') geo.deleteAttribute(k);
+      // 用頂點色（烘焙 AO）的材質要保留 color，其餘拿掉，同一桶的屬性才會一致
+      const keepColor = !!o.material.vertexColors;
+      for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv' && !(keepColor && k === 'color')) geo.deleteAttribute(k);
+      if (keepColor && !geo.attributes.color) geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
       if (!geo.attributes.normal) geo.computeVertexNormals();
       if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
       geo.clearGroups();
@@ -68,7 +71,7 @@
     for (const meta of CY.PARTS) {
       let g;
       try {
-        g = CY.B[meta.id] ? CY.B[meta.id]() : null;
+        g = (CY.model && CY.model.take(meta.id)) || (CY.B[meta.id] ? CY.B[meta.id]() : null);
       } catch (e) {
         console.error('建模失敗', meta.id, e);
         g = null;
@@ -85,7 +88,7 @@
       const cloneMat = (m) => {
         if (m.userData.selfLit) return m;
         if (!cache.has(m)) {
-          const c = m.clone();
+          const c = CY.model && CY.model.cloneMat ? CY.model.cloneMat(m) : m.clone();
           c.userData = Object.assign({}, m.userData, { base: { transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite } });
           cache.set(m, c);
           mats.push(c);

@@ -49,10 +49,43 @@
 index.html          頁面骨架（three.js 從 jsDelivr 載入）
 css/style.css       介面樣式
 js/parts-data.js    77 個零件的資料：名稱、功能、工具、拆裝順序、師傅小叮嚀、測驗題
-js/model-*.js       程序化 3D 建模（車殼、底盤、引擎、傳動、電系）
+models/cygnus4.glb  Blender 做的整車模型（Draco 壓縮）；cygnus4.glb.js 是同一份的 base64 版，直接開檔時用
+js/model-glb.js     載入 Blender 模型、換上遊戲材質、找出會動的節點
+js/model-*.js       程式建模（Blender 模型載入失敗時的備援；皮帶與正時鏈條一律由這裡即時產生）
+blender/            Blender 建模腳本與 cygnus4.blend
 js/scooter.js       組車、零件墊排位、高亮／透視／爆炸圖／虛影
 js/game.js          遊戲流程與規則
 js/run.js           試車：發動流程與引擎運轉動畫
 js/audio.js         以 Web Audio 即時合成的音效（工具聲、引擎聲）
 ```
 
+## 3D 模型（Blender）
+
+整台車的模型由 `blender/build_cygnus4.py` 在 Blender 裡建出來，再匯出成 `models/cygnus4.glb` 給遊戲讀取。
+車殼的座標是從實車照片量出來的：用側面、右前方、正前方三張照片反推相機位置，再算出各個特徵點的實際座標當作曲面控制點。
+車殼有實際厚度，邊緣有 0.9mm 導角；胎紋、胎壁字樣、輪框與碟盤的孔都是真的模型，不是貼圖。整台車約 48 萬個三角面。
+
+每個零件都單獨烘焙了環境光遮蔽（AO），存成頂點色。遊戲用它壓暗縫隙裡的環境光與反射，
+因為是逐件烘焙，拆下來放在零件墊上的零件也不會留下鄰件的陰影。
+
+- 想看或修改模型：用 Blender 5.x 打開 `blender/cygnus4.blend`，場景裡已經有燈光和相機，按 F12 就能算圖。
+- 改完腳本後重新產生模型（在專案根目錄執行）：
+
+  ```powershell
+  & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python blender/build_cygnus4.py
+  ```
+
+  常用參數（放在 `--` 後面）：
+  - `--preview <資料夾>`：另外算幾張預覽圖；再加 `--hq` 改用 Cycles 算（品質最好，有支援的顯示卡會自動使用），`--views hero,left` 指定角度，`--size 1920x1290` 指定尺寸
+  - `--from-blend`：不重建模型，直接用上次存好的 `cygnus4.blend` 算預覽圖
+  - `--paint red`：預覽用的車色
+  - `--no-ao`：不烘焙 AO，只想快速試形狀時用（烘焙 AO 約 7 秒，整個流程約 12 秒）
+
+  `blender/render_ortho.py` 可以用正交或透視相機算比對圖（加 `lines` 只畫輪廓線；`cam` 模式用反推出來的照片相機），疊在實車照片上檢查比例。
+
+模型結構：根節點 `scooter` 底下每個零件一個空物件，名稱就是零件 ID（例如 `seat`、`crankshaft`）；
+會動的節點名稱以 `a_` 開頭，帶有自訂屬性 `anim`（例如 `crank`、`piston`、`frontWheel`）。
+材質名稱與遊戲的材質庫相同，遊戲載入後會換成自己的材質（車色、高亮、透視才能運作）。
+
+Draco 壓縮的模型需要從 jsDelivr 下載解碼器；如果下載不到，遊戲會自動改用程式建模，一樣可以玩。
+網址加上 `?model=procedural` 可以手動切換成程式建模來比對。

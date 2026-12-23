@@ -89,6 +89,9 @@
     try {
       CY.G.init();
       CY.K.init();
+      // 網址加上 ?model=procedural 可以改回程式建模（比對用）
+      if (CY.model && /[?&]model=procedural/.test(location.search)) CY.model = null;
+      if (CY.model && CY.lib.GLTFLoader) CY.model.prefetch();
       status.textContent = '正在準備字型…';
       if (document.fonts && document.fonts.load) {
         await Promise.race([
@@ -113,6 +116,18 @@
       const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.03, 60);
       CY.G.makeTextures();
       CY.G.makeMaterials();
+      if (CY.model && CY.lib.GLTFLoader) {
+        status.textContent = '正在載入 Blender 模型…';
+        try {
+          await CY.model.load(20000);
+        } catch (e) {
+          CY.model.error = e;
+          CY.model.parts = null;
+          console.warn('Blender 模型載入失敗，改用程式建模：', e);
+        }
+      }
+      status.textContent = '正在組裝 77 個零件…';
+      await CY.U.wait(20);
       CY.scooter.build(scene);
       CY.workshop.build(scene, renderer);
       CY.scooter.makeLabelAtlas();

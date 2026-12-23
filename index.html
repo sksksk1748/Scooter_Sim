@@ -79,6 +79,7 @@
 <script src="js/model-engine.js"></script>
 <script src="js/model-drive.js"></script>
 <script src="js/model-misc.js"></script>
+<script src="js/model-glb.js"></script>
 <script src="js/scooter.js"></script>
 <script src="js/workshop.js"></script>
 <script src="js/audio.js"></script>
@@ -95,8 +96,10 @@
   import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
   import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
   window.THREE = THREE;
-  CY.lib = { OrbitControls, RoomEnvironment, RoundedBoxGeometry, mergeGeometries };
+  CY.lib = { OrbitControls, RoomEnvironment, RoundedBoxGeometry, mergeGeometries, GLTFLoader, DRACOLoader };
   CY.main();
 </script>
 <script>

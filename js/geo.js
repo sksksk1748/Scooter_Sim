@@ -433,6 +433,7 @@
     M.lightGrey = S({ color: 0xb9bdc2, roughness: 0.5, metalness: 0.0 });
     M.rubber = S({ color: 0x121212, roughness: 0.92, metalness: 0 });
     M.tire = S({ color: 0x161616, roughness: 0.88, metalness: 0, bumpMap: TEX.tread, bumpScale: 1.2, side: DS });
+    M.tireTread = S({ color: 0x141414, roughness: 0.86, metalness: 0, bumpMap: TEX.grain, bumpScale: 0.25 }); // Blender 版輪胎：胎紋已經是模型
     M.chrome = S({ color: 0xe8eaec, roughness: 0.08, metalness: 1 });
     M.alu = S({ color: 0xc9cdd1, roughness: 0.3, metalness: 1 });
     M.cast = S({ color: 0x9da2a8, roughness: 0.55, metalness: 0.8 });
@@ -461,7 +462,7 @@
     M.mirror = S({ color: 0xdfe6ee, roughness: 0.02, metalness: 1 });
     M.reflector = S({ color: 0xbfc7cf, roughness: 0.16, metalness: 0.85, side: DS });
     M.lensClear = P({ color: 0xeaf4ff, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.22, clearcoat: 1, side: DS, depthWrite: false });
-    M.lensRed = P({ color: 0x9e0f17, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.9, clearcoat: 1, emissive: 0x000000, side: DS });
+    M.lensRed = P({ color: 0x9e0f17, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.74, clearcoat: 1, emissive: 0x000000, side: DS });
     M.lensAmber = P({ color: 0xd97a10, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.85, clearcoat: 1, side: DS });
     M.lightGuide = S({ color: 0x9fb4c8, roughness: 0.3, metalness: 0, emissive: 0x000000 });
     M.bulb = S({ color: 0xfff6d8, roughness: 0.2, metalness: 0, emissive: 0x000000 });
